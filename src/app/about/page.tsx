@@ -16,8 +16,6 @@ export const metadata = {
   description: "รู้จักกับ SNOWVIBES ทริปและคอร์สเรียนสโนว์บอร์ด สกี ครบวงจร",
 }
 
-//triger
-
 export default function AboutPage() {
   const highlights = [
     {
