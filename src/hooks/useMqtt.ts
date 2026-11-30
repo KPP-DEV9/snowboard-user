@@ -70,8 +70,7 @@ export const useMqtt = (userId: string | undefined): UseMqttReturn => {
 
     mqttClient.on("message", (topic, payload) => {
       const payloadString = payload.toString()
-      console.log(`MQTT message received on [${topic}]:`, payloadString)
-
+      // console.log(`MQTT message received on [${topic}]:`, payloadString)
       let parsedData: Record<string, unknown> = {}
       try {
         const parsed = JSON.parse(payloadString)
