@@ -5,6 +5,7 @@ import mqtt, { type MqttClient } from "mqtt"
 
 export interface MqttMessage {
   topic: string
+  event?: string
   mqttTopic?: string
   detail?: string
   status?: string
@@ -43,10 +44,7 @@ export const useMqtt = (userId: string | undefined): UseMqttReturn => {
     }
 
     const clientId = `user_${userId}_${Math.random().toString(16).substring(2, 10)}`
-    const defaultTopic = `user/${userId}/#`
-
-    const MAX_RECONNECT_ATTEMPTS = 5
-    let reconnectAttempts = 0
+    const defaultTopic = `users/${userId}/#`
 
     const mqttClient = mqtt.connect(brokerUrl, {
       clientId,
@@ -61,7 +59,6 @@ export const useMqtt = (userId: string | undefined): UseMqttReturn => {
 
     mqttClient.on("connect", () => {
       setIsConnected(true)
-      reconnectAttempts = 0
       mqttClient.subscribe(defaultTopic, (err) => {
         if (err) {
           console.error(`Failed to subscribe to ${defaultTopic}:`, err)
@@ -109,15 +106,11 @@ export const useMqtt = (userId: string | undefined): UseMqttReturn => {
     })
 
     mqttClient.on("reconnect", () => {
-      reconnectAttempts += 1
-      console.log(`MQTT reconnecting... (attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`)
-      if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
-        console.warn(
-          `MQTT reconnect failed after ${MAX_RECONNECT_ATTEMPTS} attempts. Closing connection.`,
-        )
-        mqttClient.end(true)
-        setIsConnected(false)
-      }
+      console.log("MQTT reconnecting...")
+    })
+
+    mqttClient.on("offline", () => {
+      setIsConnected(false)
     })
 
     mqttClient.on("close", () => {

@@ -6,13 +6,6 @@ export const getTransactionStatusBadge = (
   name?: string,
   enrollmentStatus?: EnrollmentStatus,
 ) => {
-  if (enrollmentStatus === "cancelled") {
-    return {
-      label: "ยกเลิก",
-      className: "bg-[#FEE2E2] text-[#EF4444]",
-    }
-  }
-
   const isDeposit =
     name?.toLowerCase().includes("มัดจำ") ||
     name?.toLowerCase().includes("deposit") ||
