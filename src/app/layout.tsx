@@ -5,6 +5,7 @@ import { MqttProvider } from "@/contexts/MqttContext"
 import { getUser } from "./actions/auth"
 import ContactAdminButton from "@/components/ContactAdminButton"
 import TopRightAuth from "@/components/TopRightAuth"
+import MqttAlert from "@/components/MqttAlert"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -29,6 +30,7 @@ export default async function RootLayout({
         <main className="w-full mx-auto min-h-screen relative bg-background shadow-2xl overflow-x-hidden flex flex-col">
           <MqttProvider userId={user?.id}>
             <div className="flex-1">{children}</div>
+            <MqttAlert />
             <TopRightAuth initialUser={user} />
             <ContactAdminButton initialUser={user} />
           </MqttProvider>
