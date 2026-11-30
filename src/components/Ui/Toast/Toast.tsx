@@ -65,7 +65,7 @@ export const Toast = ({ message, type, onClose, duration = 3000 }: ToastProps) =
 
   return (
     <div
-      className={`fixed top-6 left-1/2 -translate-x-1/2 z-[100] transition-all duration-300 ease-out flex items-center p-4 max-w-sm w-full shadow-lg rounded-2xl border backdrop-blur-md ${
+      className={`fixed top-24 left-1/2 -translate-x-1/2 z-[100] transition-all duration-300 ease-out flex items-center p-4 max-w-sm w-full shadow-lg rounded-2xl border backdrop-blur-md ${
         current.bg
       } ${current.border} ${
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"

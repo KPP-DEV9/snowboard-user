@@ -68,7 +68,7 @@ export default function PaymentClient({
     }
     if (file.size > 5 * 1024 * 1024) {
       setToast({
-        message: "ขนาดไฟล์รูปภาพต้องไม่เกิน 5 MB",
+        message: "รูปภาพมีขนาดใหญ่เกินไป กรุณาแนบรูปภาพขนาดไม่เกิน 5 MB",
         type: "error",
       })
       return
@@ -212,9 +212,12 @@ export default function PaymentClient({
       setTimeout(() => {
         router.push("/mytrip")
       }, 2500)
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : ""
       setToast({
-        message: err?.message || "เกิดข้อผิดพลาดในการชำระเงิน",
+        message: /body exceeded .* limit/i.test(errorMessage)
+          ? "รูปภาพมีขนาดใหญ่เกินไป กรุณาแนบรูปภาพขนาดไม่เกิน 5 MB"
+          : errorMessage || "เกิดข้อผิดพลาดในการชำระเงิน",
         type: "error",
       })
     } finally {
