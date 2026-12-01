@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react"
 import { ChevronDown, ChevronUp } from "lucide-react"
 
-const COLLAPSED_MAX_HEIGHT = 124
+const MOBILE_COLLAPSED_MAX_HEIGHT = 124
+const LAPTOP_COLLAPSED_MAX_HEIGHT = 400
+const LAPTOP_MEDIA_QUERY = "(min-width: 1024px)"
 const OVERFLOW_TOLERANCE = 4
 
 interface CourseDetailCardProps {
@@ -21,16 +23,25 @@ export default function CourseDetailCard({ description }: CourseDetailCardProps)
     const el = contentRef.current
     if (!el) return
 
+    const mediaQuery = window.matchMedia(LAPTOP_MEDIA_QUERY)
+
     const checkOverflow = () => {
-      setIsOverflowing(el.scrollHeight > COLLAPSED_MAX_HEIGHT + OVERFLOW_TOLERANCE)
+      const collapsedMaxHeight = mediaQuery.matches
+        ? LAPTOP_COLLAPSED_MAX_HEIGHT
+        : MOBILE_COLLAPSED_MAX_HEIGHT
+      setIsOverflowing(el.scrollHeight > collapsedMaxHeight + OVERFLOW_TOLERANCE)
     }
 
     checkOverflow()
 
     const observer = new ResizeObserver(checkOverflow)
     observer.observe(el)
+    mediaQuery.addEventListener("change", checkOverflow)
 
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      mediaQuery.removeEventListener("change", checkOverflow)
+    }
   }, [content])
 
   return (
@@ -40,8 +51,11 @@ export default function CourseDetailCard({ description }: CourseDetailCardProps)
       <div className="relative">
         <div
           ref={contentRef}
-          style={!isExpanded ? { maxHeight: `${COLLAPSED_MAX_HEIGHT}px` } : undefined}
-          className="text-xs sm:text-sm md:text-[14px] text-gray-700 leading-relaxed font-normal whitespace-pre-line overflow-hidden transition-all duration-300"
+          className={
+            isExpanded
+              ? "text-xs sm:text-sm md:text-[14px] text-gray-700 leading-relaxed font-normal whitespace-pre-line overflow-hidden transition-all duration-300"
+              : "text-xs sm:text-sm md:text-[14px] text-gray-700 leading-relaxed font-normal whitespace-pre-line overflow-hidden transition-all duration-300 max-h-[124px] lg:max-h-[300px]"
+          }
         >
           {content}
         </div>
