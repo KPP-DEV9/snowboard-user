@@ -6,11 +6,13 @@ import Link from "next/link"
 import CourseBookingWidget from "@/components/CourseBookingWidget"
 import LayoutPage from "@/components/Layout"
 import { getLocationName } from "@/constants/location"
-import { NATIONALITIES, getCountryTh } from "@/constants/nationality"
+import { getCountryTh } from "@/constants/nationality"
 import SlideImg from "@/components/Ui/SlideImg"
 import { HotelsMaster } from "@/types/model"
 import PackageInclusions from "./PackageInclusions"
 import PackageExclusions from "./PackageExclusions"
+import CourseDetailCard from "./CourseDetailCard"
+import { months } from "@/constants/months"
 
 interface CourseDetailsPageProps {
   params: Promise<{ id: string }>
@@ -53,20 +55,6 @@ function formatThaiDate(dateStr?: string | Date): string {
   if (!dateStr) return ""
   const d = new Date(dateStr)
   if (isNaN(d.getTime())) return ""
-  const months = [
-    "ม.ค.",
-    "ก.พ.",
-    "มี.ค.",
-    "เม.ย.",
-    "พ.ค.",
-    "มิ.ย.",
-    "ก.ค.",
-    "ส.ค.",
-    "ก.ย.",
-    "ต.ค.",
-    "พ.ย.",
-    "ธ.ค.",
-  ]
   return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`
 }
 
@@ -230,70 +218,13 @@ export default async function CourseDetailsPage({ params }: CourseDetailsPagePro
               </div>
 
               {/* Details Card */}
-              <div className="bg-white rounded-[1.5rem] p-5 md:p-6 shadow-sm">
-                <h3 className="text-sm font-bold text-gray-400 mb-3 tracking-wide">รายละเอียด</h3>
-                <div className="text-xs sm:text-sm md:text-[14px] text-gray-700 leading-relaxed font-normal whitespace-pre-line max-h-[380px] overflow-y-auto pr-2 scrollbar-thin">
-                  {course.description || "ไม่มีรายละเอียดเพิ่มเติม"}
-                </div>
-              </div>
+              <CourseDetailCard description={course.description} />
 
               {/* Inclusions & Exclusions for Mobile (lg:hidden) */}
               <div className="flex flex-col gap-4 lg:hidden">
                 <PackageInclusions inclusions={inclusions} />
                 <PackageExclusions exclusions={exclusions} />
               </div>
-
-              {/* Hotels / Accommodations */}
-              {hotelsList.length > 0 && (
-                <div className="flex flex-col gap-4">
-                  {hotelsList.map((hotel, idx) => {
-                    const allHotelImages = Array.from(
-                      new Set([
-                        ...(hotel.images || []),
-                        ...(hotel.rooms?.flatMap((r) => r.images || []) || []),
-                      ]),
-                    ).filter(Boolean)
-
-                    return (
-                      <div
-                        key={hotel.id || idx}
-                        className="bg-white rounded-[1.5rem] p-5 shadow-sm"
-                      >
-                        <h4 className="text-xs font-bold text-gray-400 mb-3">ที่พัก / โรงแรม</h4>
-
-                        {allHotelImages.length > 0 && (
-                          <div className="relative w-full h-[180px] sm:h-[220px] rounded-xl overflow-hidden mb-3.5 bg-gray-100">
-                            <SlideImg images={allHotelImages} alt={hotel.name} />
-                          </div>
-                        )}
-
-                        <Link
-                          href={`/hotels/${hotel.id || encodeURIComponent(hotel.name)}`}
-                          className="font-extrabold text-sm sm:text-base text-gray-900 hover:text-[#C75D33] transition-colors block mb-1.5"
-                        >
-                          {hotel.name.toUpperCase()}
-                        </Link>
-
-                        {hotel.rooms && hotel.rooms.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-500 mt-2">
-                            <span className="text-[11px] font-medium text-gray-400 mr-1">
-                              รูปแบบห้อง:
-                            </span>
-                            {hotel.rooms.map((room, rIdx) => (
-                              <span
-                                key={room.id || rIdx}
-                                className="bg-gray-100 border border-gray-200 text-gray-700 text-[11px] font-medium px-2 py-0.5 rounded-md"
-                              >
-                                {room.name || room.room_type || "Standard"}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
 
               {/* Mobile Booking Widget (at bottom on mobile) */}
               <div className="lg:hidden mt-2">

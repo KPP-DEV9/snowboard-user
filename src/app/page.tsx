@@ -30,7 +30,7 @@ export default function MainPage() {
   const [nationID, setNationID] = useState("ทั้งหมด")
   const [province, setProvince] = useState<string[]>([])
   const [courseLevel, setCourseLevel] = useState("ทั้งหมด")
-  const [courseType, setCourseType] = useState<CategoryType | "all">("SNOWBOARD")
+  const [courseType, setCourseType] = useState<CategoryType | "all">("all")
   const [programTypeCategoryFilter, setProgramTypeCategoryFilter] = useState<string | undefined>()
   const [searchFilter, setSearchFilter] = useState("")
   const [selectedDate, setSelectedDate] = useState<string | undefined>(undefined)
