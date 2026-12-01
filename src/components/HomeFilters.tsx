@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { createPortal } from "react-dom"
 import { X, Search } from "lucide-react"
 import { Nations, Provinces } from "@/constants/location"
+import { useLocations } from "@/contexts/LocationContext"
 import { getProgramTypeCategories } from "@/app/actions/programTypeCategory"
 import DesktopFilters from "./DesktopFilters"
 
@@ -69,6 +70,7 @@ export default function HomeFilters({
   courseType,
   handleSearch,
 }: Props) {
+  const locations = useLocations()
   // Mobile filter states mirroring Desktop options
   const [mounted, setMounted] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
@@ -305,8 +307,30 @@ export default function HomeFilters({
     })
   }
 
+  const nationOptions =
+    locations.nations.length > 0
+      ? locations.nations
+          .filter((n) => n.is_active !== false)
+          .map((n) => ({ id: n.id, name_th: n.name_th || n.name_en }))
+      : Nations.map((n) => ({ id: n.id, name_th: n.name_th }))
+
+  const provinceOptions =
+    locations.provinces.length > 0
+      ? locations.provinces
+          .filter((p) => p.is_active !== false)
+          .map((p) => ({
+            id: p.id,
+            nation_id: p.nation_id,
+            name_th: p.name_th || p.name_en,
+          }))
+      : Provinces.map((p) => ({
+          id: p.code,
+          nation_id: p.nation_id,
+          name_th: p.name_th,
+        }))
+
   if (nationID !== "ทั้งหมด") {
-    const nationName = Nations.find((n) => n.id === nationID)?.name_th || nationID
+    const nationName = nationOptions.find((n) => n.id === nationID)?.name_th || nationID
     selectedPills.push({
       id: `nation-${nationID}`,
       label: nationName,
@@ -315,7 +339,7 @@ export default function HomeFilters({
   }
 
   province.forEach((code) => {
-    const pName = Provinces.find((p) => p.code === code)?.name_th || code
+    const pName = provinceOptions.find((p) => p.id === code)?.name_th || code
     selectedPills.push({
       id: `province-${code}`,
       label: pName,
@@ -550,7 +574,7 @@ export default function HomeFilters({
                       ทั้งหมด
                     </button>
 
-                    {Nations.map((c) => (
+                    {nationOptions.map((c) => (
                       <button
                         key={c.id}
                         type="button"
@@ -587,31 +611,31 @@ export default function HomeFilters({
                     >
                       ทั้งหมด
                     </button>
-                    {Provinces.filter(
-                      (p) => nationID === "ทั้งหมด" || p.nation_id === nationID,
-                    ).map((p) => {
-                      const isSelected = province.includes(p.code)
-                      return (
-                        <button
-                          key={p.code}
-                          type="button"
-                          onClick={() => {
-                            if (isSelected) {
-                              setProvince(province.filter((code) => code !== p.code))
-                            } else {
-                              setProvince([...province, p.code])
-                            }
-                          }}
-                          className={`px-4 py-1.5 rounded-full text-sm font-bold border transition-colors cursor-pointer ${
-                            isSelected
-                              ? "bg-[#354359] text-white border-[#354359]"
-                              : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
-                          }`}
-                        >
-                          {p.name_th}
-                        </button>
-                      )
-                    })}
+                    {provinceOptions
+                      .filter((p) => nationID === "ทั้งหมด" || p.nation_id === nationID)
+                      .map((p) => {
+                        const isSelected = province.includes(p.id)
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => {
+                              if (isSelected) {
+                                setProvince(province.filter((code) => code !== p.id))
+                              } else {
+                                setProvince([...province, p.id])
+                              }
+                            }}
+                            className={`px-4 py-1.5 rounded-full text-sm font-bold border transition-colors cursor-pointer ${
+                              isSelected
+                                ? "bg-[#354359] text-white border-[#354359]"
+                                : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
+                            }`}
+                          >
+                            {p.name_th}
+                          </button>
+                        )
+                      })}
                   </div>
                 </div>
 

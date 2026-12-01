@@ -1,4 +1,11 @@
 import { NATIONALITIES, getCountryTh } from "./nationality"
+import type { District, Nation, Province } from "@/types/model"
+
+export interface LocationData {
+  nations: Nation[]
+  provinces: Province[]
+  districts: District[]
+}
 
 export const Nations = [
   {
@@ -538,21 +545,59 @@ export const getLocationName = (
   provinceCode?: string,
   districtCode?: string,
   nationId?: string,
+  locations?: LocationData,
 ) => {
+  const apiNations = locations?.nations || []
+  const apiProvinces = locations?.provinces || []
+  const apiDistricts = locations?.districts || []
+
+  const apiDistrict = districtCode
+    ? apiDistricts.find((d) => d.id === districtCode) ||
+      apiProvinces.flatMap((p) => p.districts || []).find((d) => d.id === districtCode) ||
+      apiNations
+        .flatMap((n) => n.provinces || [])
+        .flatMap((p) => p.districts || [])
+        .find((d) => d.id === districtCode)
+    : undefined
+
+  const resolvedProvinceId = provinceCode || apiDistrict?.province_id
+  const apiProvince = resolvedProvinceId
+    ? apiProvinces.find((p) => p.id === resolvedProvinceId) ||
+      apiNations.flatMap((n) => n.provinces || []).find((p) => p.id === resolvedProvinceId) ||
+      (apiDistrict?.province?.id === resolvedProvinceId ? apiDistrict.province : undefined)
+    : undefined
+
+  const resolvedNationId = nationId || apiProvince?.nation_id || apiDistrict?.nation_id
+  const apiNation = resolvedNationId
+    ? apiNations.find((n) => n.id === resolvedNationId) ||
+      (apiProvince?.nation?.id === resolvedNationId ? apiProvince.nation : undefined) ||
+      (apiDistrict?.nation?.id === resolvedNationId ? apiDistrict.nation : undefined)
+    : undefined
+
+  // Fallback to static legacy location codes (e.g. JP, JP-14, JP-14-102 for hotels / legacy records)
   let provinceData = Provinces.find((p) => p.code === provinceCode)
 
   if (!provinceData && districtCode) {
     provinceData = Provinces.find((p) => p.cities?.some((c) => c.code === districtCode))
   }
 
-  const provinceName = provinceData?.name_th || provinceCode || ""
   const districtData = provinceData?.cities?.find((c) => c.code === districtCode)
-  const districtName = districtData?.name_th || districtCode || ""
 
   const rawNation = nationId || provinceData?.nation_id
-  const matchedNat = rawNation ? getCountryTh(rawNation) : ""
   const nationData = Nations.find((n) => n.id === rawNation)
-  const nationName = matchedNat || nationData?.name_th || nationId || ""
+  const matchedNat = rawNation ? getCountryTh(rawNation) : ""
+
+  const provinceName =
+    apiProvince?.name_th || apiProvince?.name_en || provinceData?.name_th || provinceCode || ""
+  const districtName =
+    apiDistrict?.name_th || apiDistrict?.name_en || districtData?.name_th || districtCode || ""
+  const nationName =
+    apiNation?.name_th ||
+    apiNation?.name_en ||
+    nationData?.name_th ||
+    matchedNat ||
+    nationId ||
+    ""
 
   return {
     provinceName,
@@ -561,5 +606,8 @@ export const getLocationName = (
     provinceData,
     districtData,
     nationData,
+    apiProvince,
+    apiDistrict,
+    apiNation,
   }
 }

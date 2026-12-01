@@ -1,4 +1,5 @@
 import { getCourseById } from "@/app/actions/course"
+import { getLocations } from "@/app/actions/location"
 import { notFound } from "next/navigation"
 import { Card } from "@/components/Ui/Card/Card"
 import { CalendarDays, MapPin, ArrowLeft, Users, User, Clock } from "lucide-react"
@@ -27,7 +28,8 @@ export default async function CourseRoundsPage({ params, searchParams }: CourseR
 
   const total_user = Number(adultsQuery) + Number(childrenQuery) || 0
 
-  const { success, data: course } = await getCourseById(id, 0)
+  const [courseRes, locationsRes] = await Promise.all([getCourseById(id, 0), getLocations()])
+  const { success, data: course } = courseRes
 
   if (!success || !course) {
     return notFound()
@@ -45,6 +47,7 @@ export default async function CourseRoundsPage({ params, searchParams }: CourseR
     course.province,
     course.district,
     course.nation,
+    locationsRes.data,
   )
 
   return (

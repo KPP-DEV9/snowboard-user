@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useTransition } from "react"
 import { ChevronDown } from "lucide-react"
 import { Nations, Provinces } from "@/constants/location"
+import { useLocations } from "@/contexts/LocationContext"
 import { SearchOverrides } from "./HomeFilters"
 
 interface Props {
@@ -41,6 +42,7 @@ export default function DesktopFilters({
   setMaxPrice,
   handleSearch,
 }: Props) {
+  const locations = useLocations()
   const [, startTransition] = useTransition()
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -65,13 +67,27 @@ export default function DesktopFilters({
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
+  const activeNations =
+    locations.nations.length > 0
+      ? locations.nations
+          .filter((n) => n.is_active !== false)
+          .map((n) => ({ id: n.id, name_th: n.name_th || n.name_en }))
+      : Nations.map((n) => ({ id: n.id, name_th: n.name_th }))
+
+  const activeProvinces =
+    locations.provinces.length > 0
+      ? locations.provinces
+          .filter((p) => p.is_active !== false)
+          .map((p) => ({ id: p.id, name_th: p.name_th || p.name_en }))
+      : Provinces.slice(0, 10).map((p) => ({ id: p.code, name_th: p.name_th }))
+
   // Options
   const destinationOptions: DropdownOption[] = [
     { label: "ทั้งหมด", value: "ทั้งหมด" },
-    ...Nations.map((n) => ({ label: n.name_th, value: `nation:${n.id}` })),
-    ...Provinces.slice(0, 10).map((p) => ({
+    ...activeNations.map((n) => ({ label: n.name_th, value: `nation:${n.id}` })),
+    ...activeProvinces.map((p) => ({
       label: p.name_th,
-      value: `province:${p.code}`,
+      value: `province:${p.id}`,
     })),
   ]
 

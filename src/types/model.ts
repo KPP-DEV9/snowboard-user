@@ -1547,3 +1547,41 @@ export interface Rating {
   created_at: string
   updated_at: string
 }
+
+export interface District {
+  id: string
+  name_en: string
+  name_th: string
+  nation_id: string
+  province_id: string
+  is_active?: boolean
+  nation?: Nation
+  province?: Province
+  created_at?: string | null
+  updated_at?: string | null
+  deleted_at?: string | null
+}
+
+export interface Province {
+  id: string
+  name_en: string
+  name_th: string
+  nation_id: string
+  is_active?: boolean
+  nation?: Nation
+  districts?: District[]
+  created_at?: string | null
+  updated_at?: string | null
+  deleted_at?: string | null
+}
+
+export interface Nation {
+  id: string
+  name_en: string
+  name_th: string
+  is_active?: boolean
+  provinces?: Province[]
+  created_at?: string | null
+  updated_at?: string | null
+  deleted_at?: string | null
+}

@@ -25,6 +25,7 @@ import { Spinner } from "@/components/Ui/Loading/Spinner"
 import { format } from "date-fns"
 import numeral from "numeral"
 import { getLocationName } from "@/constants/location"
+import { useLocations } from "@/contexts/LocationContext"
 import { NATIONALITIES, normalizeNationality } from "@/constants/nationality"
 import { GLOVE_SIZE_OPTIONS, HAT_SIZE_OPTIONS, SHOE_SIZE_OPTIONS } from "@/constants/asset"
 
@@ -89,10 +90,12 @@ export default function BookingFormClient({
     course.round?.find((round) => round.id === roundId) ??
     (enrollment?.round?.id === roundId ? enrollment.round : undefined)
 
+  const locations = useLocations()
   const { provinceName, districtName } = getLocationName(
     course.province,
     course.district,
     course.nation,
+    locations,
   )
 
   const adultPrice = Math.max(0, (Number(course.price) || 0) - (course.discount || 0))

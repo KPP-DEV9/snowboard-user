@@ -15,6 +15,7 @@ import {
 import { Course } from "@/types/model"
 import { User } from "@/types/model"
 import { getLocationName } from "@/constants/location"
+import { useLocations } from "@/contexts/LocationContext"
 import { RenderDate, RenderTimeSeven } from "@/lib/date"
 import LevelBadge from "@/components/LevelBadge"
 import { createTermsConditions } from "@/app/actions/termsConditions"
@@ -69,10 +70,12 @@ export default function TermsClient({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null)
 
+  const locations = useLocations()
   const { provinceName, districtName } = getLocationName(
     course.province,
     course.district,
     course.nation,
+    locations,
   )
 
   const selectedRound = course.rounds?.find((r) => r.id === roundId)

@@ -1,4 +1,5 @@
 import { getEnrollmentById } from "@/app/actions/enrollment"
+import { getLocations } from "@/app/actions/location"
 import { getUser } from "@/app/actions/auth"
 import { notFound, redirect } from "next/navigation"
 import Link from "next/link"
@@ -44,7 +45,8 @@ export default async function MyTripDetailPage({ params }: MyTripDetailPageProps
     return notFound()
   }
 
-  const { success, data: enrollment } = await getEnrollmentById(id)
+  const [enrollmentRes, locationsRes] = await Promise.all([getEnrollmentById(id), getLocations()])
+  const { success, data: enrollment } = enrollmentRes
   if (!success || !enrollment) {
     return (
       <LayoutPage isLicense={false}>
@@ -284,6 +286,7 @@ export default async function MyTripDetailPage({ params }: MyTripDetailPageProps
                 course?.province,
                 course?.district,
                 course?.nation,
+                locationsRes.data,
               )
               const bookedRound = enrollment?.bookings?.find((r) => r.id)
               const formatDateRange = (start?: string | Date, end?: string | Date) => {

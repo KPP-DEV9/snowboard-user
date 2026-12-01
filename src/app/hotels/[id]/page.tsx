@@ -5,8 +5,9 @@ import LayoutPage from "@/components/Layout"
 import SlideImg from "@/components/Ui/SlideImg"
 import CourseBox from "@/components/CourseBox"
 import { getHotelById } from "@/app/actions/hotel"
+import { getLocations } from "@/app/actions/location"
 import { getLocationName } from "@/constants/location"
-import { NATIONALITIES, getCountryTh } from "@/constants/nationality"
+import { getCountryTh } from "@/constants/nationality"
 
 interface HotelDetailPageProps {
   params: Promise<{ id: string }>
@@ -16,7 +17,8 @@ export default async function HotelDetailPage({ params }: HotelDetailPageProps) 
   const resolvedParams = await params
   const { id } = resolvedParams
 
-  const { success, data: hotel, relatedCourses = [], error } = await getHotelById(id)
+  const [hotelRes, locationsRes] = await Promise.all([getHotelById(id), getLocations()])
+  const { success, data: hotel, relatedCourses = [], error } = hotelRes
 
   if (error) {
     throw new Error(error)
@@ -56,8 +58,9 @@ export default async function HotelDetailPage({ params }: HotelDetailPageProps) 
     hotel.province,
     hotel.district,
     hotel.nation,
+    locationsRes.data,
   )
-  const countryTh = getCountryTh(hotel.nation) || nationName
+  const countryTh = nationName || getCountryTh(hotel.nation)
 
   const locationText = [hotel.address, districtName, provinceName, countryTh]
     .filter(Boolean)
@@ -183,7 +186,7 @@ export default async function HotelDetailPage({ params }: HotelDetailPageProps) 
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {relatedCourses.map((c) => (
-                <CourseBox key={c.id} course={c} className="w-full" />
+                <CourseBox key={c.id} course={c} className="w-full" locations={locationsRes.data} />
               ))}
             </div>
           </div>

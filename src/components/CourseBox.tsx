@@ -4,19 +4,26 @@ import SlideImg from "@/components/Ui/SlideImg"
 import { RenderDate } from "@/lib/date"
 import numeral from "numeral"
 import { Course } from "@/types/model"
-import { getLocationName } from "@/constants/location"
+import { getLocationName, type LocationData } from "@/constants/location"
 
 export interface CourseBoxProps {
   course: Course
   courseType?: string
   className?: string
+  locations?: LocationData
 }
 
-export default function CourseBox({ course, courseType, className = "" }: CourseBoxProps) {
+export default function CourseBox({
+  course,
+  courseType,
+  className = "",
+  locations,
+}: CourseBoxProps) {
   const { provinceName, districtName } = getLocationName(
     course.province,
     course.district,
     course.nation,
+    locations,
   )
 
   const price = Number(course.price || 0)

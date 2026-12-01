@@ -10,6 +10,7 @@ import { Enrollment } from "@/types/model"
 import { PaymentTransactionsStatus } from "@/types/model"
 import { getTransactionStatusBadge, getEnrollmentStatusLabel } from "@/lib/payment"
 import { getLocationName } from "@/constants/location"
+import { useLocations } from "@/contexts/LocationContext"
 import SlideImg from "@/components/Ui/SlideImg"
 
 interface MyTripClientProps {
@@ -18,6 +19,7 @@ interface MyTripClientProps {
 
 export default function MyTripClient({ enrollments }: MyTripClientProps) {
   const router = useRouter()
+  const locations = useLocations()
   const [activeTab, setActiveTab] = useState<
     "all" | "pending_payment" | "pending_review" | "completed" | "cancelled"
   >("all")
@@ -350,6 +352,7 @@ export default function MyTripClient({ enrollments }: MyTripClientProps) {
                 course?.province,
                 course?.district,
                 course?.nation,
+                locations,
               )
 
               const bookedRound = enrollment?.bookings?.find((r) => r.id)

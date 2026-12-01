@@ -1,4 +1,5 @@
 import { getCourseById } from "@/app/actions/course"
+import { getLocations } from "@/app/actions/location"
 import { notFound } from "next/navigation"
 import { MapPin, CalendarDays, ArrowLeft, Award } from "lucide-react"
 import Link from "next/link"
@@ -73,7 +74,8 @@ export default async function CourseDetailsPage({ params }: CourseDetailsPagePro
   const resolvedParams = await params
   const { id } = resolvedParams
 
-  const { success, data: course } = await getCourseById(id, 0)
+  const [courseRes, locationsRes] = await Promise.all([getCourseById(id, 0), getLocations()])
+  const { success, data: course } = courseRes
 
   if (!success || !course) {
     return notFound()
@@ -83,8 +85,9 @@ export default async function CourseDetailsPage({ params }: CourseDetailsPagePro
     course.province,
     course.district,
     course.nation,
+    locationsRes.data,
   )
-  const countryTh = getCountryTh(course.nation) || nationName
+  const countryTh = nationName || getCountryTh(course.nation)
 
   const courseAny = course as any
 

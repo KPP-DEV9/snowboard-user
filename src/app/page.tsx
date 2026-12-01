@@ -14,10 +14,12 @@ import { useEffect, useState, useRef } from "react"
 import { Course } from "@/types/model"
 import LayoutPage from "@/components/Layout"
 import { getLocationName } from "@/constants/location"
+import { useLocations } from "@/contexts/LocationContext"
 
 export type CategoryType = "SNOWBOARD" | "SKI"
 
 export default function MainPage() {
+  const locations = useLocations()
   const [course, setCourse] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
@@ -256,6 +258,7 @@ export default function MainPage() {
                       key={item.id || i}
                       course={item}
                       courseType={courseType === "all" ? undefined : courseType}
+                      locations={locations}
                     />
                   ))
                 )}
@@ -296,6 +299,7 @@ export default function MainPage() {
                     item.province,
                     item.district,
                     item.nation,
+                    locations,
                   )
                   const price = Number(item.price || 0)
                   const discount = Number(item.discount || 0)

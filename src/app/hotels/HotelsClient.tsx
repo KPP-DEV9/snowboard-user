@@ -6,13 +6,15 @@ import { ArrowLeft, MapPin, Search, Bed, Users } from "lucide-react"
 import SlideImg from "@/components/Ui/SlideImg"
 import { HotelsMaster } from "@/types/model"
 import { getLocationName } from "@/constants/location"
-import { NATIONALITIES, getCountryTh } from "@/constants/nationality"
+import { useLocations } from "@/contexts/LocationContext"
+import { getCountryTh } from "@/constants/nationality"
 
 interface HotelsClientProps {
   initialHotels: HotelsMaster[]
 }
 
 export default function HotelsClient({ initialHotels }: HotelsClientProps) {
+  const locations = useLocations()
   const [search, setSearch] = useState("")
 
   const filteredHotels = initialHotels.filter((hotel) => {
@@ -22,6 +24,7 @@ export default function HotelsClient({ initialHotels }: HotelsClientProps) {
       hotel.province,
       hotel.district,
       hotel.nation,
+      locations,
     )
     const nameMatch = hotel.name?.toLowerCase().includes(query)
     const provinceMatch =
@@ -116,8 +119,9 @@ export default function HotelsClient({ initialHotels }: HotelsClientProps) {
                               hotel.province,
                               hotel.district,
                               hotel.nation,
+                              locations,
                             )
-                            const countryTh = getCountryTh(hotel.nation) || nationName
+                            const countryTh = nationName || getCountryTh(hotel.nation)
                             return [hotel.address, districtName, provinceName, countryTh]
                               .filter(Boolean)
                               .filter((v, i, a) => a.indexOf(v) === i)

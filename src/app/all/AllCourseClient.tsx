@@ -7,6 +7,7 @@ import HomeFilters, { SearchOverrides } from "@/components/HomeFilters"
 import CourseBox from "@/components/CourseBox"
 import { Course } from "@/types/model"
 import { getCourses } from "@/app/actions/course"
+import { useLocations } from "@/contexts/LocationContext"
 
 interface AllCourseClientProps {
   initialCourses: Course[]
@@ -21,6 +22,7 @@ export default function AllCourseClient({
   initialPage = 1,
   initialTotalPages = 1,
 }: AllCourseClientProps) {
+  const locations = useLocations()
   const [courses, setCourses] = useState<Course[]>(initialCourses)
   const [page, setPage] = useState(initialPage)
   const [totalPages, setTotalPages] = useState(initialTotalPages)
@@ -246,7 +248,7 @@ export default function AllCourseClient({
           </div>
         ) : (
           courses.map((item, i) => (
-            <CourseBox key={item.id || i} course={item} className="w-full" />
+            <CourseBox key={item.id || i} course={item} className="w-full" locations={locations} />
           ))
         )}
       </div>

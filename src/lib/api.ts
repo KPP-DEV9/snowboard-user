@@ -520,6 +520,66 @@ export const api = {
         cache: "no-store",
       }),
   },
+  nations: {
+    getAll: <T>(
+      params?: { page?: number; limit?: number; search?: string },
+      options?: Omit<RequestInit, "method" | "body">,
+    ) => {
+      const query = new URLSearchParams()
+      if (params?.page) query.set("page", String(params.page))
+      if (params?.limit) query.set("limit", String(params.limit))
+      if (params?.search) query.set("search", params.search)
+      const qs = query.toString()
+      return fetchWrapper<T>(`v1/user/nations${qs ? `?${qs}` : ""}`, {
+        ...options,
+        method: "GET",
+        cache: "no-store",
+      })
+    },
+  },
+  provinces: {
+    getAll: <T>(
+      params?: { page?: number; limit?: number; nation_id?: string; search?: string },
+      options?: Omit<RequestInit, "method" | "body">,
+    ) => {
+      const query = new URLSearchParams()
+      if (params?.page) query.set("page", String(params.page))
+      if (params?.limit) query.set("limit", String(params.limit))
+      if (params?.nation_id) query.set("nation_id", params.nation_id)
+      if (params?.search) query.set("search", params.search)
+      const qs = query.toString()
+      return fetchWrapper<T>(`v1/user/provinces${qs ? `?${qs}` : ""}`, {
+        ...options,
+        method: "GET",
+        cache: "no-store",
+      })
+    },
+  },
+  districts: {
+    getAll: <T>(
+      params?: {
+        page?: number
+        limit?: number
+        nation_id?: string
+        province_id?: string
+        search?: string
+      },
+      options?: Omit<RequestInit, "method" | "body">,
+    ) => {
+      const query = new URLSearchParams()
+      if (params?.page) query.set("page", String(params.page))
+      if (params?.limit) query.set("limit", String(params.limit))
+      if (params?.nation_id) query.set("nation_id", params.nation_id)
+      if (params?.province_id) query.set("province_id", params.province_id)
+      if (params?.search) query.set("search", params.search)
+      const qs = query.toString()
+      return fetchWrapper<T>(`v1/user/districts${qs ? `?${qs}` : ""}`, {
+        ...options,
+        method: "GET",
+        cache: "no-store",
+      })
+    },
+  },
   terms_conditions: {
     create: <T>(
       body: {
