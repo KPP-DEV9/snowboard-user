@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation"
 import { Suspense, useState, useEffect } from "react"
 import { createPortal } from "react-dom"
 import { Menu, X } from "lucide-react"
+import { MENU_ITEMS } from "@/constants/menu"
 import Logo from "../Logo"
 
 function NavbarContent() {
@@ -37,27 +38,6 @@ function NavbarContent() {
     }
   }, [isMobileMenuOpen])
 
-  const menuItems = [
-    {
-      label: "Trips",
-      href: "/all?program_type=TRIP",
-      programType: "TRIP",
-    },
-    {
-      label: "Classes & Training",
-      href: "/all?program_type=CLASS",
-      programType: "CLASS",
-    },
-    {
-      label: "Ski Resorts",
-      href: "/all?category=ski_resorts",
-      category: "ski_resorts",
-    },
-    { label: "Hotels", href: "/hotels", matchPath: "/hotels" },
-    { label: "About SNOWVIBES", href: "/about", matchPath: "/about" },
-    { label: "Contact", href: "/contact", matchPath: "/contact" },
-  ]
-
   return (
     <>
       <header className="w-full sticky top-0 z-50 bg-[#1D2633]/95 backdrop-blur-md border-b border-white/10 transition-all">
@@ -69,7 +49,7 @@ function NavbarContent() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-6 lg:gap-8 xl:gap-9 text-[13px] lg:text-[14px] font-semibold tracking-wide">
-            {menuItems.map((item) => {
+            {MENU_ITEMS.map((item) => {
               const isActive =
                 (item.programType && activeProgramType === item.programType) ||
                 (item.category && activeCategory === item.category) ||
@@ -153,7 +133,7 @@ function NavbarContent() {
             {/* Nav Items */}
             <div className="p-6 flex-1 flex flex-col justify-between gap-6">
               <nav className="flex flex-col gap-2">
-                {menuItems.map((item) => {
+                {MENU_ITEMS.map((item) => {
                   const isActive =
                     (item.programType && activeProgramType === item.programType) ||
                     (item.category && activeCategory === item.category) ||

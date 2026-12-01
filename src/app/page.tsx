@@ -1,6 +1,6 @@
 "use client"
 
-import CourseTypeTabs from "@/components/CourseTypeTabs"
+// import CourseTypeTabs from "@/components/CourseTypeTabs"
 import { MapPin, CalendarDays, User, ChevronLeft, ChevronRight } from "lucide-react"
 import SlideImg from "@/components/Ui/SlideImg"
 
@@ -180,12 +180,12 @@ export default function MainPage() {
             </h2>
 
             {/* Category Tabs */}
-            <CourseTypeTabs
+            {/* <CourseTypeTabs
               courseType={courseType}
               setCourseType={setCourseType}
               handleSearch={handleSearch}
               page={page}
-            />
+            /> */}
 
             {/* Filters */}
             <HomeFilters
