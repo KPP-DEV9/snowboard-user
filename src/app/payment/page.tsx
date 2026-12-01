@@ -1,6 +1,7 @@
 import { getCourseById } from "@/app/actions/course"
 import { getSession } from "@/app/actions/auth"
 import { getEnrollmentById } from "@/app/actions/enrollment"
+import { getBanks } from "@/app/actions/bank"
 
 import { notFound, redirect } from "next/navigation"
 import LayoutPage from "@/components/Layout"
@@ -32,7 +33,8 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
   const session = await getSession()
   if (!session?.user) return redirect("/signin")
 
-  const { success, data: course } = await getCourseById(courseId)
+  const [courseRes, banksRes] = await Promise.all([getCourseById(courseId), getBanks()])
+  const { success, data: course } = courseRes
   if (!success || !course) {
     return notFound()
   }
@@ -50,6 +52,7 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
       <PaymentClient
         course={course}
         enrollment={enrollment}
+        banks={banksRes.data}
         roundId={roundId}
         adultsCount={adults}
         childrenCount={childrenCount}

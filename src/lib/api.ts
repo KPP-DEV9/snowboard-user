@@ -335,6 +335,14 @@ export const api = {
         body: JSON.stringify(data),
       }),
   },
+  bank: {
+    getAll: <T>(options?: Omit<RequestInit, "method" | "body">) =>
+      fetchWrapper<T>(`v1/user/bank`, {
+        ...options,
+        method: "GET",
+        cache: "no-store",
+      }),
+  },
   rounds: {
     getRoundByClassesID: <T>(
       classesId: string,

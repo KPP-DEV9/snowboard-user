@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
 import { ArrowLeft, Upload, X, Image as ImageIcon, CircleCheck } from "lucide-react"
 import numeral from "numeral"
 import { Toast } from "@/components/Ui/Toast/Toast"
@@ -11,10 +10,13 @@ import { Course } from "@/types/model"
 import { Enrollment } from "@/types/model"
 import { updateEnrollment } from "@/app/actions/enrollment"
 import { uploadImageR2 } from "@/app/actions/image"
+import type { BankAccount } from "@/app/actions/bank"
+import BankTransferSection from "./BankTransferSection"
 
 interface PaymentClientProps {
   course: Course
   enrollment?: Enrollment | null
+  banks?: BankAccount[]
   roundId?: string
   adultsCount: number
   childrenCount: number
@@ -33,6 +35,7 @@ export interface Image {
 export default function PaymentClient({
   course,
   enrollment,
+  banks = [],
   roundId,
   adultsCount,
   childrenCount,
@@ -361,7 +364,15 @@ export default function PaymentClient({
           </div>
 
           {/* Divider */}
-          <div className="border-t border-gray-100 my-4" />
+          {/* <div className="border-t border-gray-100 my-2" /> */}
+
+          {/* Bank Account & QR Code Section */}
+          {banks.length > 0 && (
+            <>
+              <BankTransferSection banks={banks} />
+              <div className="border-t border-gray-100 my-4" />
+            </>
+          )}
 
           {/* Slip Upload Section */}
           <div className="my-2 mb-4">
