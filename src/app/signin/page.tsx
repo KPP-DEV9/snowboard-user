@@ -22,15 +22,21 @@ export default function LoginPage() {
 
     if (liff.isLoggedIn()) {
       setIsLoading(true)
+      // The API verifies this token with LINE and reads the LINE user ID, name, picture
+      // and email from it, so the client never sends its own LINE user ID.
+      const idToken = liff.getIDToken()
+      if (!idToken) {
+        setToast({ message: "ไม่สามารถยืนยันตัวตนกับ LINE ได้ กรุณาเข้าสู่ระบบใหม่", type: "error" })
+        setIsLoading(false)
+        liff.logout()
+        return
+      }
       liff
         .getProfile()
-        .then(async (profile) => {
+        .then(async () => {
           try {
             const response = await api.line.post<{ token: string }>("/v1/user/auth/line", {
-              line_user_id: profile.userId,
-              name: profile.displayName,
-              email: liff.getDecodedIDToken()?.email || "",
-              profile_image: profile.pictureUrl || "",
+              id_token: idToken,
             })
 
             if (response.success && response.data?.token) {
