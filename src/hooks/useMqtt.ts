@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import mqtt, { type MqttClient } from "mqtt"
+import { getMqttCredentials, type MqttCredentials } from "@/app/actions/mqtt"
 
 export interface MqttMessage {
   topic: string
@@ -20,8 +21,6 @@ export interface UseMqttReturn {
   isConnected: boolean
   subscribe: (topic: string) => void
   unsubscribe: (topic: string) => void
-  publish: (topic: string, message: string | object) => void
-  sendMessage: (message: string) => void
   onMessage: (handler: MqttMessageHandler) => () => void
 }
 
@@ -46,84 +45,113 @@ export const useMqtt = (userId: string | undefined): UseMqttReturn => {
     const clientId = `user_${userId}_${Math.random().toString(16).substring(2, 10)}`
     const defaultTopic = `users/${userId}/#`
 
-    const mqttClient = mqtt.connect(brokerUrl, {
-      clientId,
-      clean: true,
-      reconnectPeriod: 3000,
-      connectTimeout: 30 * 1000,
-      keepalive: 30,
-    })
+    let cancelled = false
+    let active: MqttClient | null = null
 
-    clientRef.current = mqttClient
-    setClient(mqttClient)
-
-    mqttClient.on("connect", () => {
-      setIsConnected(true)
-      mqttClient.subscribe(defaultTopic, (err) => {
-        if (err) {
-          console.error(`Failed to subscribe to ${defaultTopic}:`, err)
-        } else {
-          console.log(`Subscribed to topic: ${defaultTopic}`)
-        }
+    const start = (creds: MqttCredentials) => {
+      const mqttClient = mqtt.connect(brokerUrl, {
+        clientId,
+        username: creds.username,
+        password: creds.password,
+        clean: true,
+        reconnectPeriod: 3000,
+        connectTimeout: 30 * 1000,
+        keepalive: 30,
       })
-    })
 
-    mqttClient.on("message", (topic, payload) => {
-      const payloadString = payload.toString()
-      // console.log(`MQTT message received on [${topic}]:`, payloadString)
-      let parsedData: Record<string, unknown> = {}
-      try {
-        const parsed = JSON.parse(payloadString)
-        if (typeof parsed === "object" && parsed !== null) {
-          parsedData = parsed
-        } else {
-          parsedData = { detail: String(parsed) }
-        }
-      } catch {
-        parsedData = { detail: payloadString }
-      }
+      clientRef.current = mqttClient
+      setClient(mqttClient)
 
-      const topicSegments = topic.split("/")
-      const lastSegment = topicSegments[topicSegments.length - 1]
-      const eventTopic =
-        (typeof parsedData.topic === "string" && parsedData.topic) || lastSegment || topic
+      mqttClient.on("connect", () => {
+        setIsConnected(true)
+        mqttClient.subscribe(defaultTopic, (err) => {
+          if (err) {
+            console.error(`Failed to subscribe to ${defaultTopic}:`, err)
+          } else {
+            console.log(`Subscribed to topic: ${defaultTopic}`)
+          }
+        })
+      })
 
-      const message: MqttMessage = {
-        ...parsedData,
-        topic: eventTopic,
-        mqttTopic: topic,
-        userId,
-      }
-
-      listenersRef.current.forEach((listener) => {
+      mqttClient.on("message", (topic, payload) => {
+        const payloadString = payload.toString()
+        // console.log(`MQTT message received on [${topic}]:`, payloadString)
+        let parsedData: Record<string, unknown> = {}
         try {
-          listener(message, topic)
-        } catch (err) {
-          console.error("Error in MQTT message listener:", err)
+          const parsed = JSON.parse(payloadString)
+          if (typeof parsed === "object" && parsed !== null) {
+            parsedData = parsed
+          } else {
+            parsedData = { detail: String(parsed) }
+          }
+        } catch {
+          parsedData = { detail: payloadString }
+        }
+
+        const topicSegments = topic.split("/")
+        const lastSegment = topicSegments[topicSegments.length - 1]
+        const eventTopic =
+          (typeof parsedData.topic === "string" && parsedData.topic) || lastSegment || topic
+
+        const message: MqttMessage = {
+          ...parsedData,
+          topic: eventTopic,
+          mqttTopic: topic,
+          userId,
+        }
+
+        listenersRef.current.forEach((listener) => {
+          try {
+            listener(message, topic)
+          } catch (err) {
+            console.error("Error in MQTT message listener:", err)
+          }
+        })
+      })
+
+      mqttClient.on("reconnect", () => {
+        console.log("MQTT reconnecting...")
+      })
+
+      mqttClient.on("offline", () => {
+        setIsConnected(false)
+      })
+
+      mqttClient.on("close", () => {
+        console.log("MQTT disconnected")
+        setIsConnected(false)
+      })
+
+      mqttClient.on("error", (error) => {
+        console.error("MQTT error:", error)
+        // The broker refused our credentials (bad or expired token): stop
+        // retrying until the page reloads with a fresh session.
+        const code = (error as { code?: unknown }).code
+        if (code === 4 || code === 5 || code === 134 || code === 135) {
+          mqttClient.end(true)
         }
       })
-    })
 
-    mqttClient.on("reconnect", () => {
-      console.log("MQTT reconnecting...")
-    })
+      active = mqttClient
+    }
 
-    mqttClient.on("offline", () => {
-      setIsConnected(false)
-    })
-
-    mqttClient.on("close", () => {
-      console.log("MQTT disconnected")
-      setIsConnected(false)
-    })
-
-    mqttClient.on("error", (error) => {
-      console.error("MQTT error:", error)
-    })
+    getMqttCredentials()
+      .then((creds) => {
+        if (cancelled) return
+        if (!creds) {
+          console.warn("MQTT: no session token, not connecting")
+          return
+        }
+        start(creds)
+      })
+      .catch((err: unknown) => {
+        console.error("MQTT: failed to load credentials:", err)
+      })
 
     return () => {
+      cancelled = true
       console.log("Cleaning up MQTT client...")
-      mqttClient.end(true)
+      active?.end(true)
       clientRef.current = null
       setClient(null)
       setIsConnected(false)
@@ -154,26 +182,6 @@ export const useMqtt = (userId: string | undefined): UseMqttReturn => {
     }
   }, [])
 
-  const publish = useCallback(
-    (topic: string, message: string | object) => {
-      if (clientRef.current && isConnected) {
-        const payload = typeof message === "string" ? message : JSON.stringify(message)
-        clientRef.current.publish(topic, payload)
-      } else {
-        console.warn("MQTT is not connected. Cannot publish message.")
-      }
-    },
-    [isConnected],
-  )
-
-  const sendMessage = useCallback(
-    (message: string) => {
-      const topic = userId ? `user/${userId}/client-message` : "user/client-message"
-      publish(topic, message)
-    },
-    [publish, userId],
-  )
-
   const onMessage = useCallback((handler: MqttMessageHandler) => {
     listenersRef.current.add(handler)
     return () => {
@@ -181,5 +189,5 @@ export const useMqtt = (userId: string | undefined): UseMqttReturn => {
     }
   }, [])
 
-  return { client, isConnected, subscribe, unsubscribe, publish, sendMessage, onMessage }
+  return { client, isConnected, subscribe, unsubscribe, onMessage }
 }
