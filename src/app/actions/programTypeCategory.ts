@@ -5,6 +5,8 @@ import { api } from "@/lib/api"
 export interface ProgramTypeCategory {
   id: string | number
   name: string
+  /** "TRIP" หรือ "CLASS" */
+  program_type?: string
 }
 
 function isProgramTypeCategory(value: unknown): value is ProgramTypeCategory {

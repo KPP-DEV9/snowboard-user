@@ -39,6 +39,8 @@ interface Props {
   isPriceEnabled: boolean
   setIsPriceEnabled: (isPriceEnabled: boolean) => void
   courseType?: string
+  /** หน้าที่ล็อกกลุ่มไว้ (TRIP/CLASS) จะแสดงเฉพาะประเภททริปในกลุ่มนั้น */
+  programTypeGroup?: "TRIP" | "CLASS"
   handleSearch: (
     targetPage?: number,
     type?: any,
@@ -68,6 +70,7 @@ export default function HomeFilters({
   isPriceEnabled,
   setIsPriceEnabled,
   courseType,
+  programTypeGroup,
   handleSearch,
 }: Props) {
   const locations = useLocations()
@@ -102,9 +105,15 @@ export default function HomeFilters({
         return
       }
 
+      const categories = programTypeGroup
+        ? result.data.filter(
+            (category) => category.program_type?.toUpperCase() === programTypeGroup,
+          )
+        : result.data
+
       setTripTypeOptions([
         { label: "ทั้งหมด", value: "ทั้งหมด" },
-        ...result.data.map((category) => ({
+        ...categories.map((category) => ({
           label: category.name,
           value: String(category.id),
           programTypeCategoryId: String(category.id),
@@ -115,7 +124,7 @@ export default function HomeFilters({
     return () => {
       active = false
     }
-  }, [])
+  }, [programTypeGroup])
 
   useEffect(() => {
     setMounted(true)
