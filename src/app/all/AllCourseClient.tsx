@@ -34,6 +34,12 @@ export default function AllCourseClient({
   const [searchFilter, setSearchFilter] = useState(
     () => (typeof initialParams?.search === "string" ? initialParams.search : ""),
   )
+  // กลุ่มของหน้า (TRIP = Trips, CLASS = Classes & Training) ใช้กรองทุกครั้ง
+  // ตัวกรองประเภททริปเลือกได้เฉพาะหมวดหมู่ในกลุ่มนี้ ถ้าไม่เลือก ("ทั้งหมด") ให้กลับไปใช้กลุ่มของหน้า
+  const pageProgramType =
+    initialParams?.program_type === "TRIP" || initialParams?.program_type === "CLASS"
+      ? (initialParams.program_type as "TRIP" | "CLASS")
+      : undefined
   const [programTypeCategoryFilter, setProgramTypeCategoryFilter] = useState<string | undefined>(
     () =>
       typeof initialParams?.program_type === "string" ? initialParams.program_type : undefined,
@@ -155,7 +161,7 @@ export default function AllCourseClient({
       ...sanitizedInitialParams,
       courseType: effType && effType !== "ทั้งหมด" ? effType : "all",
       program_type:
-        effProgramType && effProgramType !== "ทั้งหมด" ? effProgramType : undefined,
+        effProgramType && effProgramType !== "ทั้งหมด" ? effProgramType : pageProgramType,
       ...(effSearch && effSearch.trim() ? { search: effSearch.trim() } : {}),
       availability: effAvailability,
     }
@@ -233,6 +239,7 @@ export default function AllCourseClient({
             typeof initialParams?.courseType === "string" ? initialParams.courseType : "all"
           }
           handleSearch={handleSearch}
+          programTypeGroup={pageProgramType}
         />
       </div>
 
